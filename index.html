@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đồng hồ đếm ngược 90 phút</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  h1 { font-size: 1.5rem; margin-bottom: 1.5rem; font-weight: 400; letter-spacing: 2px; }
+  #timer {
+    font-size: 5rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: bold;
+    background: rgba(0,0,0,0.25);
+    padding: 0.5em 1em;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  #timer.warning { color: #ff6b6b; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.6; } }
+  .buttons { margin-top: 2rem; display: flex; gap: 1rem; }
+  button {
+    font-size: 1rem;
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #fff;
+    color: #1e3c72;
+    font-weight: 600;
+    transition: transform 0.1s, box-shadow 0.2s;
+  }
+  button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  #message { margin-top: 1.5rem; font-size: 1.2rem; color: #ffd93d; min-height: 1.5em; }
+</style>
+</head>
+<body>
+  <h1>ĐỒNG HỒ ĐẾM NGƯỢC 90 PHÚT</h1>
+  <div id="timer">90:00</div>
+  <div class="buttons">
+    <button id="startBtn">Bắt đầu</button>
+    <button id="pauseBtn" disabled>Tạm dừng</button>
+    <button id="resetBtn">Đặt lại</button>
+  </div>
+  <div id="message"></div>
+
+<script>
+  const DURATION = 90 * 60; // 90 phút = 5400 giây
+  let remaining = DURATION;
+  let intervalId = null;
+
+  const timerEl = document.getElementById('timer');
+  const startBtn = document.getElementById('startBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const messageEl = document.getElementById('message');
+
+  function format(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function render() {
+    timerEl.textContent = format(remaining);
+    timerEl.classList.toggle('warning', remaining <= 60 && remaining > 0);
+  }
+
+  function tick() {
+    remaining--;
+    render();
+    if (remaining <= 0) {
+      clearInterval(intervalId);
+      intervalId = null;
+      messageEl.textContent = '⏰ Hết giờ!';
+      startBtn.disabled = true;
+      pauseBtn.disabled = true;
+      document.title = 'Hết giờ!';
+    }
+  }
+
+  startBtn.addEventListener('click', () => {
+    if (intervalId || remaining <= 0) return;
+    intervalId = setInterval(tick, 1000);
+    startBtn.disabled = true;
+    pauseBtn.disabled = false;
+  });
+
+  pauseBtn.addEventListener('click', () => {
+    clearInterval(intervalId);
+    intervalId = null;
+    startBtn.disabled = false;
+    pauseBtn.disabled = true;
+  });
+
+  resetBtn.addEventListener('click', () => {
+    clearInterval(intervalId);
+    intervalId = null;
+    remaining = DURATION;
+    messageEl.textContent = '';
+    document.title = 'Đồng hồ đếm ngược 90 phút';
+    startBtn.disabled = false;
+    pauseBtn.disabled = true;
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>
